@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Past Adventures Listening Lab</title>
+  
+  <!-- CDN de Tailwind CSS para diseño fluido y responsivo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',     /* Indigo Imperial */
+            secondary: '#06B6D4',   /* Cyan Eléctrico */
+            success: '#10B981',     /* Esmeralda Logro */
+            warning: '#F59E0B',     /* Ámbar Alerta */
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Google Fonts: Comfortaa para títulos y Afacad Flux para el cuerpo de texto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Afacad+Flux:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- CDN de FontAwesome para íconos interactivos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- CDN de Canvas Confetti para celebrar los aciertos del estudiante -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* Aplicación de las fuentes del proyecto de referencia */
+    h1, h2, h3, h4, .font-title {
+      font-family: 'Comfortaa', cursive;
+    }
+    body, p, span, button, textarea, input, select {
+      font-family: 'Afacad Flux', sans-serif;
+    }
+    
+    /* Animación flotante de partículas y confeti personalizado */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100%) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    .animate-floatUp {
+      animation: floatUp linear infinite;
+    }
+    
+    /* Utilidades de scrollbar estética */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(79, 70, 229, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- CABECERA GLOBAL DE LA APLICACIÓN -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-indigo-900/90 text-white px-4 py-3 shadow-lg border-b border-indigo-800">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      
+      <!-- Marca y Título -->
+      <div class="flex items-center gap-3">
+        <div class="bg-cyan-500 text-slate-900 p-2.5 rounded-2xl shadow-inner font-bold text-xl flex items-center gap-2 animate-pulse">
+          <i class="fa-solid fa-mountain-sun"></i>
+          <span class="hidden sm:inline">Listening Lab</span>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Past Adventures</h1>
+          <p class="text-xs text-indigo-200">Interactive Narrative Lab • Level A2</p>
+        </div>
+      </div>
+
+      <!-- SIMULADOR DE DISPOSITIVO (RESPONSIVE SWITCHER) -->
+      <div class="flex items-center bg-indigo-950/80 p-1.5 rounded-xl border border-indigo-800/80 gap-1 shadow-inner">
+        <span class="text-xs text-indigo-300 px-2 font-semibold hidden lg:inline">Device Preview:</span>
+        <button 
+          onclick="setDeviceView('mobile')"
+          id="btn-device-mobile"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition text-indigo-300 hover:bg-indigo-900/60"
+          title="Vista Móvil"
+        >
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span class="hidden sm:inline">Mobile</span>
+        </button>
+        <button 
+          onclick="setDeviceView('tablet')"
+          id="btn-device-tablet"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition text-indigo-300 hover:bg-indigo-900/60"
+          title="Vista Tableta"
+        >
+          <i class="fa-solid fa-tablet-screen-button"></i>
+          <span class="hidden sm:inline">Tablet</span>
+        </button>
+        <button 
+          onclick="setDeviceView('desktop')"
+          id="btn-device-desktop"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-900 shadow-md"
+          title="Vista Escritorio"
+        >
+          <i class="fa-solid fa-laptop"></i>
+          <span class="hidden sm:inline">Desktop</span>
+        </button>
+      </div>
+
+      <!-- RATIO DE PROGRESO DE LA SESIÓN -->
+      <div class="flex items-center gap-4">
+        <div class="bg-indigo-800/50 px-3 py-1.5 rounded-xl flex items-center gap-2 border border-indigo-700">
+          <span class="text-amber-400 font-bold" id="header-streak-badge">🔥 Streak: 3 Days</span>
+          <div class="h-4 w-[1px] bg-indigo-700"></div>
+          <span class="text-cyan-400 font-extrabold text-sm" id="header-points-badge">0 pts</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTENEDOR EMULADOR DE DISPOSITIVO -->
+  <div class="max-w-7xl mx-auto p-4 flex-1 flex justify-center w-full">
+    <div id="device-container" class="transition-all duration-300 w-full max-w-full">
+      
+      <div class="p-2 sm:p-4 md:p-6" id="font-size-container">
+        
+        <!-- PESTAÑAS DE NAVEGACIÓN ESTILO EDTECH -->
+        <nav class="mb-6 flex overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800 scroll-smooth gap-1 pb-1">
+          <button onclick="switchTab('home')" id="tab-home" class="px-4 py-2 text-sm font-bold rounded-lg whitespace-nowrap transition bg-indigo-600 text-white">
+            <i class="fa-solid fa-house mr-1"></i> Home
+          </button>
+          <button onclick="switchTab('pre')" id="tab-pre" class="px-4 py-2 text-sm font-bold rounded-lg whitespace-nowrap transition text-slate-500 hover:text-indigo-600">
+            🧗 1. Pre-Listening
+          </button>
+          <button onclick="switchTab('while')" id="tab-while" class="px-4 py-2 text-sm font-bold rounded-lg whitespace-nowrap transition text-slate-500 hover:text-indigo-600">
+            🎧 2. While-Listening
+          </button>
+          <button onclick="switchTab('post')" id="tab-post" class="px-4 py-2 text-sm font-bold rounded-lg whitespace-nowrap transition text-slate-500 hover:text-indigo-600">
+            🖋️ 3. Post-Listening
+          </button>
+          <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 text-sm font-bold rounded-lg whitespace-nowrap transition text-slate-500 hover:text-indigo-600">
+            📊 Progress
+          </button>
+          <button onclick="switchTab('settings')" id="tab-settings" class="px-4 py-2 text-sm font-bold rounded-lg whitespace-nowrap transition text-slate-500 hover:text-indigo-600">
+            ⚙️ Settings
+          </button>
+        </nav>
+
+        <!-- SECCIONES INTERACTIVAS -->
+        <main class="space-y-6">
+
+          <!-- INICIO (HOME) -->
+          <section id="section-home" class="space-y-6">
+            
+            <!-- HERO BANNER -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-900 to-cyan-900 text-white p-6 md:p-8 shadow-xl">
+              <div class="absolute right-0 bottom-0 opacity-10 text-9xl pointer-events-none select-none">🏔️</div>
+              <div class="relative z-10 max-w-lg space-y-4">
+                <span class="inline-block px-3 py-1 bg-cyan-400 text-slate-900 rounded-full text-xs font-bold tracking-widest uppercase">A2 English Lab</span>
+                <h2 class="text-3xl font-extrabold leading-tight">Improve your listening skills through real-life stories.</h2>
+                <p class="text-indigo-200 text-sm">Join Max and Leo on an unexpected mountain experience while mastering simple past narrative tenses!</p>
+                <div class="pt-2 flex flex-wrap gap-3">
+                  <button 
+                    onclick="switchTab('pre')"
+                    class="px-5 py-2.5 bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-900 font-extrabold rounded-xl hover:scale-105 transition-all shadow-lg flex items-center gap-2 animate-bounce"
+                  >
+                    <i class="fa-solid fa-circle-play"></i> Start Lesson
+                  </button>
+                  <button 
+                    onclick="switchTab('dashboard')"
+                    class="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition flex items-center gap-2"
+                  >
+                    <i class="fa-solid fa-chart-line"></i> My Progress
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ESTADÍSTICAS RÁPIDAS -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-indigo-50/50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/60 text-center">
+                <span class="text-xs text-slate-400 block uppercase font-extrabold tracking-wider">Total XP</span>
+                <p class="text-2xl font-black text-indigo-600 dark:text-cyan-400" id="stat-xp">0 XP</p>
+              </div>
+              <div class="bg-indigo-50/50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/60 text-center">
+                <span class="text-xs text-slate-400 block uppercase font-extrabold tracking-wider">Completed Activities</span>
+                <p class="text-2xl font-black text-emerald-500" id="stat-activities">0 / 8</p>
+              </div>
+              <div class="bg-indigo-50/50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/60 text-center">
+                <span class="text-xs text-slate-400 block uppercase font-extrabold tracking-wider">Badges Earned</span>
+                <p class="text-2xl font-black text-amber-500" id="stat-badges">0 / 4</p>
+              </div>
+              <div class="bg-indigo-50/50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/60 text-center">
+                <span class="text-xs text-slate-400 block uppercase font-extrabold tracking-wider">Learning Streak</span>
+                <p class="text-2xl font-black text-rose-500" id="stat-streak">🔥 3 days</p>
+              </div>
+            </div>
+
+            <!-- BARRA DE PROGRESO DE LA SESIÓN -->
+            <div class="bg-white dark:bg-slate-800/60 p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-3">
+              <div class="flex justify-between items-center text-sm">
+                <span class="font-bold">Overall Lesson Progress</span>
+                <span class="font-extrabold text-indigo-600 dark:text-cyan-400" id="progress-percent">0%</span>
+              </div>
+              <div class="w-full bg-slate-200 dark:bg-slate-700 h-4 rounded-full overflow-hidden p-0.5">
+                <div id="progress-bar-fill" class="bg-gradient-to-r from-indigo-500 via-cyan-500 to-emerald-500 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- TARJETAS DE BIENVENIDA -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-white dark:bg-slate-800/40 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+                <h3 class="font-bold text-lg flex items-center gap-2 text-indigo-600 dark:text-cyan-400">
+                  <i class="fa-solid fa-book-open text-cyan-500"></i> Story Synopsis
+                </h3>
+                <p class="text-sm leading-relaxed text-slate-500 dark:text-slate-300">
+                  Max and his brother decided to hike up the mountains last weekend, but the weather has its own plans. Listen carefully to Max recounting their adventure to Leo, noting how he structures his past experience step-by-step.
+                </p>
+                <div class="p-3 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl text-xs text-indigo-600 dark:text-indigo-400 font-semibold">
+                  💡 Grammatical Note: Pay attention to regular past tenses (ended in -ed) and irregular past tenses (went, bought, etc.) throughout this lab!
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-800/40 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+                <h3 class="font-bold text-lg flex items-center gap-2 text-indigo-600 dark:text-cyan-400">
+                  <i class="fa-solid fa-medal text-amber-500"></i> Unlocked Badges
+                </h3>
+                <div class="grid grid-cols-2 gap-2" id="home-badges-grid">
+                  <!-- Badges se renderizan por JS -->
+                </div>
+              </div>
+            </div>
+
+          </section>
+
+          <!-- SECCIÓN 1: PRE-LISTENING -->
+          <section id="section-pre" class="space-y-8 hidden">
+            
+            <!-- RETO DE VOCABULARIO INTERACTIVO -->
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6">
+              <div>
+                <span class="text-xs uppercase bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300 px-3 py-1 rounded-full font-bold">Activity 1</span>
+                <h2 class="text-xl font-bold mt-2">Interactive Vocabulary Challenge</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-300 mt-1">
+                  Before listening to the audio, match each word or expression with its correct meaning or past form. These words and expressions will help you understand the story.
+                </p>
+              </div>
+
+              <div id="vocab-error" class="hidden p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 rounded-xl text-xs flex items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="vocab-error-msg">Choose a word/expression card first!</span>
+              </div>
+
+              <div id="vocab-game-container">
+                <!-- Interfaz del juego renderizada por JS -->
+              </div>
+            </div>
+
+            <!-- RETO DE PREDICCIONES -->
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6">
+              <div>
+                <span class="text-xs uppercase bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-3 py-1 rounded-full font-bold">Activity 2</span>
+                <h2 class="text-xl font-bold mt-2">What do you think happened to Max? (Story Prediction)</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-300 mt-1">
+                  Take a close look at this illustrated mountain landscape. What do you predict happens during Max's adventure?
+                </p>
+              </div>
+
+              <!-- ILUSTRACIÓN VEctorial DE MONTAÑA -->
+              <div class="relative rounded-2xl overflow-hidden h-48 bg-gradient-to-b from-cyan-300 via-indigo-300 to-indigo-900 border border-indigo-200/40 shadow-inner">
+                <div class="absolute top-4 left-6 text-white font-bold text-xs bg-slate-950/40 backdrop-blur-sm px-2.5 py-1 rounded-md">Max's Destination Range</div>
+                <div class="absolute right-12 top-6 w-14 h-14 bg-amber-400 rounded-full opacity-80 blur-[2px]" />
+                <svg class="absolute bottom-0 w-full h-24 text-indigo-955 fill-current" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <polygon points="0,100 20,30 40,100" opacity="0.9"/>
+                  <polygon points="30,100 55,10 80,100" />
+                  <polygon points="70,100 85,45 100,100" opacity="0.8"/>
+                </svg>
+                <div class="absolute bottom-4 left-1/3 transform -translate-x-1/2 text-2xl animate-bounce">🚶‍♂️🚶‍♂️</div>
+                <div class="absolute bottom-1 right-4 text-xs bg-black/60 text-white px-2 py-0.5 rounded">A2 Adventure Basecamp</div>
+              </div>
+
+              <!-- OPCIONES DE PREDICCIÓN -->
+              <div class="space-y-4">
+                <p class="font-bold text-sm text-slate-600 dark:text-slate-300">Select one or more predictions below:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="predictions-grid">
+                  <!-- Inyectado dinámicamente -->
+                </div>
+
+                <div class="pt-2 flex justify-between items-center">
+                  <div id="predictions-status-msg" class="text-xs font-semibold"></div>
+                  <button
+                    id="btn-confirm-predictions"
+                    onclick="confirmPredictions()"
+                    class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition text-sm disabled:opacity-50"
+                  >
+                    Confirm Predictions (+10 XP)
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- CONTINUAR A SECCIÓN 2 -->
+            <div class="flex justify-end pt-4">
+              <button 
+                onclick="switchTab('while')"
+                class="flex items-center gap-2.5 px-6 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-extrabold text-sm rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all"
+              >
+                ➡️ Continue to While-Listening
+              </button>
+            </div>
+
+          </section>
+
+          <!-- SECCIÓN 2: WHILE-LISTENING -->
+          <section id="section-while" class="space-y-8 hidden">
+            
+            <!-- REPRODUCTOR DE DIÁLOGO DE ALTA CALIDAD -->
+            <div class="bg-gradient-to-br from-indigo-900 to-indigo-950 text-white p-6 rounded-3xl shadow-lg border border-indigo-800 space-y-6">
+              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-indigo-800 pb-4">
+                <div>
+                  <span class="text-xs bg-cyan-400 text-indigo-950 px-2.5 py-1 rounded-full font-extrabold uppercase">Expressive Audio</span>
+                  <h2 class="text-xl font-extrabold mt-1">Past Adventures audio</h2>
+                  <p class="text-xs text-indigo-200 mt-0.5">Realistic natural dialogue between two distinct characters (Leo & Max)</p>
+                </div>
+                
+                <!-- VELOCIDAD DEL REPRODUCTOR -->
+                <div class="flex items-center gap-1.5 bg-indigo-950/80 p-1 rounded-xl border border-indigo-800/60 font-semibold text-xs">
+                  <span class="text-[10px] text-indigo-300 px-1 font-bold">Speed:</span>
+                  <button onclick="setSpeed(0.75)" id="speed-075" class="px-2.5 py-1 rounded-lg transition text-indigo-200 hover:bg-indigo-900">0.75x</button>
+                  <button onclick="setSpeed(1.0)" id="speed-100" class="px-2.5 py-1 rounded-lg transition bg-cyan-400 text-slate-950 font-black">1x</button>
+                  <button onclick="setSpeed(1.25)" id="speed-125" class="px-2.5 py-1 rounded-lg transition text-indigo-200 hover:bg-indigo-900">1.25x</button>
+                </div>
+              </div>
+
+              <!-- ONDA ANIMADA DEL AUDIO -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-xs text-indigo-300">
+                  <span>Accents: Max (UK, steady) & Leo (US, friendly)</span>
+                  <span id="audio-sentence-counter">0 / 13 sentences read</span>
+                </div>
+                <div class="h-10 bg-indigo-950 rounded-xl flex items-center px-4 overflow-hidden gap-1.5 border border-indigo-800/80 relative">
+                  <div class="flex w-full justify-between items-center h-full px-2" id="waveform-visualizer">
+                    <!-- Renderizado dinámico -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- CONTROLES -->
+              <div class="flex justify-between items-center bg-indigo-950/60 p-3 rounded-2xl border border-indigo-900">
+                <div class="flex items-center gap-3">
+                  <button
+                    onclick="toggleAudioPlayback()"
+                    id="btn-play-pause"
+                    class="w-12 h-12 bg-cyan-400 hover:bg-cyan-300 text-slate-900 rounded-2xl flex items-center justify-center font-bold shadow-md hover:scale-105 transition"
+                  >
+                    <i class="fa-solid fa-play text-lg"></i>
+                  </button>
+                  <button
+                    onclick="resetAudioPlayback()"
+                    class="p-2.5 bg-indigo-900 hover:bg-indigo-800 rounded-xl transition"
+                    title="Reset Audio"
+                  >
+                    <i class="fa-solid fa-arrow-rotate-left"></i>
+                  </button>
+                </div>
+
+                <!-- SUBTÍTULO LIMPIO (SIN METADATOS NI NOMBRES) -->
+                <div class="flex-1 max-w-sm mx-4 bg-indigo-950 p-2.5 rounded-xl text-xs border border-indigo-900/60 text-indigo-100 min-h-[50px] flex items-center justify-center text-center">
+                  <span id="active-subtitle" class="text-indigo-400 font-semibold italic">Click Play to begin the conversation</span>
+                </div>
+
+                <!-- MUTEAR EFECTOS -->
+                <button
+                  onclick="toggleAudioMute()"
+                  id="btn-audio-mute"
+                  class="p-2.5 rounded-xl transition bg-indigo-900 hover:bg-indigo-800"
+                >
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+              </div>
+
+            </div>
+
+            <!-- DESAFÍO DE PALABRAS CLAVE EN TIEMPO REAL -->
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-4">
+              <div>
+                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold uppercase">Activity 1</span>
+                <h3 class="font-extrabold text-lg mt-1">Hidden Keywords Challenge</h3>
+                <p class="text-xs text-slate-400">Tap these critical adventure keywords immediately when you hear them in the conversation!</p>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-2" id="keywords-container">
+                <!-- Renderizado por JS -->
+              </div>
+            </div>
+
+            <!-- TEST DE COMPRENSIÓN MULTIPLE CHOICE (MCQ) -->
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6">
+              <div>
+                <span class="text-xs bg-cyan-100 text-cyan-700 px-2 py-0.5 rounded-full font-bold uppercase">Activity 2</span>
+                <h3 class="font-extrabold text-lg mt-1">Interactive Listening Mission</h3>
+                <p class="text-xs text-slate-400">Answer the questions to test your listening comprehension and narrative grammar skills.</p>
+              </div>
+
+              <div class="space-y-6" id="mcq-questions-container">
+                <!-- Creado dinámicamente -->
+              </div>
+
+              <div class="flex justify-end">
+                <button
+                  id="btn-submit-mcq"
+                  onclick="submitMcqAnswers()"
+                  class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition text-sm disabled:opacity-40"
+                  disabled
+                >
+                  Submit Listening Mission Answers (+20 XP)
+                </button>
+              </div>
+            </div>
+
+            <!-- SECUENCIADOR CRONOLÓGICO -->
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6">
+              <div>
+                <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-bold uppercase">Activity 3</span>
+                <h3 class="font-extrabold text-lg mt-1">Listening Timeline Sequencer</h3>
+                <p class="text-xs text-slate-400">Order these critical events into correct chronological sequence based on the story!</p>
+              </div>
+
+              <div class="space-y-2 max-w-xl" id="timeline-container">
+                <!-- Creado por JS -->
+              </div>
+
+              <div class="pt-2 flex flex-wrap gap-2 justify-end items-center">
+                <div id="timeline-feedback-msg" class="text-xs font-semibold"></div>
+                <button
+                  id="btn-verify-timeline"
+                  onclick="verifyTimelineOrder()"
+                  class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition animate-pulse"
+                >
+                  Check Order Accuracy (+30 Points)
+                </button>
+              </div>
+            </div>
+
+            <!-- CONTINUAR A SECCIÓN 3 -->
+            <div class="flex justify-end pt-4">
+              <button 
+                onclick="switchTab('post')"
+                class="flex items-center gap-2.5 px-6 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-extrabold text-sm rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all"
+              >
+                ➡️ Continue to Post-Listening
+              </button>
+            </div>
+
+          </section>
+
+          <!-- SECCIÓN 3: POST-LISTENING -->
+          <section id="section-post" class="space-y-8 hidden">
+            
+            <!-- TRANSCRIPCIÓN PARA CONSULTA (REUBICADA AQUÍ) -->
+            <div class="bg-gradient-to-br from-indigo-900 to-indigo-950 text-white p-6 rounded-3xl shadow-lg border border-indigo-800 space-y-4 animate-fadeIn">
+              <div class="flex items-center gap-2 text-cyan-400">
+                <i class="fa-solid fa-file-lines text-cyan-400"></i>
+                <h3 class="font-extrabold text-md uppercase tracking-wider font-sans">Story Transcript Reference</h3>
+              </div>
+              <p class="text-xs text-indigo-200">
+                Use this story transcript as a quick guide to answer the post-listening activities below.
+              </p>
+              <div class="bg-indigo-950/80 rounded-2xl p-4 border border-indigo-900 space-y-3 max-h-52 overflow-y-auto custom-scrollbar" id="post-transcript-reference">
+                <!-- Se inyecta dinámicamente -->
+              </div>
+            </div>
+
+            <!-- TARJETAS DE REFLEXIÓN GRAMATICAL -->
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6">
+              <div>
+                <span class="text-xs bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full font-bold uppercase">Activity 1</span>
+                <h3 class="font-extrabold text-lg mt-1">Interactive Story Reflections</h3>
+                <p class="text-xs text-slate-400">
+                  Answer these reflections about the story in your own words. Each submission must contain between 30 and 50 words.
+                </p>
+              </div>
+
+              <div class="space-y-6" id="reflection-cards-container">
+                <!-- Rellenado por JS -->
+              </div>
+            </div>
+
+            <!-- DETECTIVE CLASSIFIER (CATEGORIZACIÓN GRAMATICAL) -->
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6">
+              <div>
+                <span class="text-xs bg-cyan-100 text-cyan-700 px-2 py-0.5 rounded-full font-bold uppercase">Activity 2</span>
+                <h3 class="font-extrabold text-lg mt-1">Language Detective Classification</h3>
+                <p class="text-xs text-slate-400">Classify these keywords and verbs into their correct categories!</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Palabras a categorizar -->
+                <div class="space-y-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Vocabulary Words</span>
+                  <div class="space-y-2" id="detective-words-grid">
+                    <!-- Cargado por JS -->
+                  </div>
+                </div>
+
+                <!-- Cajas visuales de categorización -->
+                <div class="bg-slate-50 dark:bg-slate-850/80 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/50 space-y-4">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Classified Category Boxes</span>
+                  
+                  <div class="space-y-2 text-xs">
+                    <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700/40">
+                      <span class="font-bold text-indigo-500 block">📁 Regular Past Verbs (-ed)</span>
+                      <div class="flex flex-wrap gap-1.5 mt-1" id="box-regular"></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700/40">
+                      <span class="font-bold text-cyan-500 block">📁 Irregular Past Verbs (no -ed)</span>
+                      <div class="flex flex-wrap gap-1.5 mt-1" id="box-irregular"></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700/40">
+                      <span class="font-bold text-teal-500 block">📁 Narrative Connectors</span>
+                      <div class="flex flex-wrap gap-1.5 mt-1" id="box-connector"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2 flex flex-wrap gap-2 justify-end items-center">
+                <div id="detective-feedback-text" class="text-xs font-semibold"></div>
+                <button
+                  id="btn-verify-detective"
+                  onclick="verifyDetectiveClassification()"
+                  class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition"
+                >
+                  Check Classifications (+20 Points)
+                </button>
+              </div>
+            </div>
+
+            <!-- CREACIÓN DE HISTORIAS PROPIAS (WRITING LAB) -->
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6">
+              <div>
+                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold uppercase">Activity 3</span>
+                <h3 class="font-extrabold text-lg mt-1">Create Your Own Adventure (Writing Lab)</h3>
+                <p class="text-xs text-slate-400">Complete your personal story in simple past using the appropriate connectors in each scene.</p>
+              </div>
+
+              <div class="space-y-4 text-xs">
+                <div class="space-y-1">
+                  <label class="font-extrabold text-slate-400 block uppercase">1. Setting the past scene:</label>
+                  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                    <span class="bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-xl font-bold whitespace-nowrap">Last weekend, I</span>
+                    <input
+                      type="text"
+                      id="adv-p1"
+                      placeholder="e.g. visited my grandparents in the countryside."
+                      class="flex-1 w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="font-extrabold text-slate-400 block uppercase">2. First events:</label>
+                  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                    <span class="bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-xl font-bold whitespace-nowrap">First, I</span>
+                    <input
+                      type="text"
+                      id="adv-p2"
+                      placeholder="e.g. went hiking along the peaceful river."
+                      class="flex-1 w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="font-extrabold text-slate-400 block uppercase">3. Unexpected twist or climax:</label>
+                  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                    <span class="bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-xl font-bold whitespace-nowrap">Suddenly,</span>
+                    <input
+                      type="text"
+                      id="adv-p3"
+                      placeholder="e.g. it started raining very heavily."
+                      class="flex-1 w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="font-extrabold text-slate-400 block uppercase">4. Conclusion and finished story:</label>
+                  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                    <span class="bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-xl font-bold whitespace-nowrap">In the end, I</span>
+                    <input
+                      type="text"
+                      id="adv-p4"
+                      placeholder="e.g. ran into a nearby café and enjoyed a warm tea."
+                      class="flex-1 w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div id="adventure-feedback-container" class="hidden p-4 rounded-2xl border text-xs space-y-2 bg-slate-100 dark:bg-slate-850">
+                <!-- Retroalimentación dinámica del JS -->
+              </div>
+
+              <div class="flex justify-end">
+                <button
+                  onclick="publishAdventureNarrative()"
+                  class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition"
+                >
+                  Publish Personal Narrative (+20 XP)
+                </button>
+              </div>
+            </div>
+
+            <!-- BOTÓN DE FINALIZACIÓN DE SESIÓN -->
+            <div class="mt-12 flex justify-center pb-8">
+              <button 
+                onclick="triggerFinalCelebration()"
+                class="flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 font-black text-md rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all animate-bounce"
+              >
+                🎉 Finish Lesson & View My Results
+              </button>
+            </div>
+
+          </section>
+
+          <!-- SCOREBOARD COMPLETO (PROGRESO) -->
+          <section id="section-dashboard" class="space-y-6 hidden">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800/80">
+                <span class="text-[10px] text-slate-400 uppercase tracking-widest font-black block">Listening Score</span>
+                <p class="text-3xl font-black text-indigo-600 dark:text-cyan-400 mt-1" id="dash-listening-score">0%</p>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden mt-3">
+                  <div class="bg-indigo-600 h-full rounded-full" id="dash-listening-bar" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800/80">
+                <span class="text-[10px] text-slate-400 uppercase tracking-widest font-black block">Vocabulary Score</span>
+                <p class="text-3xl font-black text-cyan-600 dark:text-cyan-400 mt-1" id="dash-vocab-score">0%</p>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden mt-3">
+                  <div class="bg-cyan-600 h-full rounded-full" id="dash-vocab-bar" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800/80">
+                <span class="text-[10px] text-slate-400 uppercase tracking-widest font-black block">Grammar Score</span>
+                <p class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1" id="dash-grammar-score">0%</p>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden mt-3">
+                  <div class="bg-emerald-600 h-full rounded-full" id="dash-grammar-bar" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800/80">
+                <span class="text-[10px] text-slate-400 uppercase tracking-widest font-black block">Writing Score</span>
+                <p class="text-3xl font-black text-amber-600 dark:text-amber-400 mt-1" id="dash-writing-score">0%</p>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden mt-3">
+                  <div class="bg-amber-600 h-full rounded-full" id="dash-writing-bar" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL DE INSIGNIAS Y LOGROS -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6">
+              <h3 class="font-extrabold text-lg flex items-center gap-2 text-indigo-600 dark:text-cyan-400">
+                <i class="fa-solid fa-medal text-amber-500"></i> Achievements and Badges Collection
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="dashboard-badges-grid">
+                <!-- Inyectado dinámicamente -->
+              </div>
+            </div>
+
+          </section>
+
+          <!-- AJUSTES (SETTINGS) -->
+          <section id="section-settings" class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800/80 space-y-6 hidden">
+            <div>
+              <h2 class="text-xl font-black">⚙️ Application Settings</h2>
+              <p class="text-xs text-slate-400">Configure accessibility, themes, and synthesis speech preferences</p>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Dark / Light Mode -->
+              <div class="p-4 bg-slate-50 dark:bg-slate-850 rounded-xl flex items-center justify-between border border-slate-200/80 dark:border-slate-700/60">
+                <div>
+                  <span class="font-bold text-sm block">Dark Theme Mode</span>
+                  <p class="text-xs text-slate-400">Reduce glare and optimize for dark environments</p>
+                </div>
+                <button
+                  onclick="toggleTheme()"
+                  id="btn-settings-theme"
+                  class="px-4 py-2 bg-slate-200 dark:bg-slate-700 hover:opacity-90 transition rounded-xl text-xs font-bold border border-indigo-500/20"
+                >
+                  ☀️ Light Mode Active
+                </button>
+              </div>
+
+              <!-- Efectos de Sonido -->
+              <div class="p-4 bg-slate-50 dark:bg-slate-850 rounded-xl flex items-center justify-between border border-slate-200/80 dark:border-slate-700/60">
+                <div>
+                  <span class="font-bold text-sm block">Sound Effects</span>
+                  <p class="text-xs text-slate-400">Enable interactive audio clicks and success notifications</p>
+                </div>
+                <button
+                  onclick="toggleAudioMute()"
+                  id="btn-settings-mute"
+                  class="px-4 py-2 transition rounded-xl text-xs font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20"
+                >
+                  🔊 Sound Enabled
+                </button>
+              </div>
+
+              <!-- Tamaño de Fuente de Accesibilidad -->
+              <div class="p-4 bg-slate-50 dark:bg-slate-850 rounded-xl flex items-center justify-between border border-slate-200/80 dark:border-slate-700/60">
+                <div>
+                  <span class="font-bold text-sm block">Font Size Scale</span>
+                  <p class="text-xs text-slate-400">Increase or decrease text readability throughout activities</p>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="setFontSizeScale('sm')" id="font-btn-sm" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition bg-white dark:bg-slate-800 border">sm</button>
+                  <button onclick="setFontSizeScale('base')" id="font-btn-base" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition bg-indigo-600 text-white">base</button>
+                  <button onclick="setFontSizeScale('lg')" id="font-btn-lg" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition bg-white dark:bg-slate-800 border">lg</button>
+                </div>
+              </div>
+
+              <!-- Restablecer Datos -->
+              <div class="p-4 bg-red-50/50 dark:bg-red-950/20 rounded-xl flex items-center justify-between border border-red-200">
+                <div>
+                  <span class="font-bold text-sm block text-red-600 dark:text-red-400">Reset Lesson Progress</span>
+                  <p class="text-xs text-red-400">Clear all local storage points and badges to start over</p>
+                </div>
+                <button
+                  onclick="resetAllLabProgress()"
+                  class="px-4 py-2 bg-red-600 text-white hover:bg-red-700 transition rounded-xl text-xs font-bold"
+                >
+                  Reset All Data
+                </button>
+              </div>
+            </div>
+          </section>
+
+        </main>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE RECOMPENSAS / LOGROS -->
+  <div id="toast-notif" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl border border-indigo-500/30 flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+    <span class="text-3xl" id="toast-icon">🧭</span>
+    <div>
+      <span class="text-xs uppercase font-bold tracking-widest text-cyan-400 block">Achievement Earned!</span>
+      <p class="text-sm font-bold" id="toast-msg">Unlocked Badge: Story Explorer!</p>
+    </div>
+  </div>
+
+  <!-- MODAL DE CELEBRACIÓN DE RENDIMIENTO ADAPTATIVO -->
+  <div id="celebration-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 transition-all duration-300 hidden opacity-0">
+    
+    <!-- Capa inyectadora de Confeti y Partículas -->
+    <div id="confetti-holder" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Caja de Felicitación Adaptativa -->
+    <div class="bg-gradient-to-b from-indigo-900 via-indigo-950 to-slate-950 text-white rounded-3xl p-6 sm:p-8 max-w-xl w-full text-center relative border border-cyan-500/30 shadow-2xl space-y-6 transform scale-95 transition-all duration-350 overflow-y-auto max-h-[90vh]">
+      <div id="celebration-badge" class="w-20 h-24 bg-gradient-to-tr from-amber-400 to-orange-500 rounded-2xl mx-auto flex items-center justify-center text-5xl shadow-lg shadow-amber-500/20 animate-bounce">
+        🏆
+      </div>
+      
+      <div class="space-y-2">
+        <span class="text-[10px] uppercase bg-cyan-400 text-indigo-950 px-3 py-1 rounded-full font-black tracking-widest">
+          Adventure Completed
+        </span>
+        <h2 id="celebration-tier-title" class="text-2xl sm:text-3xl font-black tracking-tight text-amber-400">
+          🏆 Excellent Performance
+        </h2>
+        <p id="celebration-tier-msg" class="text-sm text-indigo-200 leading-relaxed font-medium">
+          Outstanding work! You demonstrated excellent listening comprehension and a strong understanding of narrative tenses.
+        </p>
+      </div>
+
+      <!-- Tabla detallada de calificaciones -->
+      <div class="bg-indigo-950/70 p-4 rounded-2xl border border-indigo-900/60 space-y-3">
+        <span class="text-[11px] uppercase tracking-wider font-extrabold text-indigo-300 block text-left">
+          📊 Scorecard Breakdown (<span id="celebration-avg-pct">0%</span> Average)
+        </span>
+        <div class="grid grid-cols-2 gap-2 text-xs text-left">
+          <div class="flex justify-between bg-indigo-900/40 p-2 rounded-xl">
+            <span class="text-slate-400">🎧 Listening:</span>
+            <span id="score-breakdown-listening" class="font-extrabold text-cyan-400">0%</span>
+          </div>
+          <div class="flex justify-between bg-indigo-900/40 p-2 rounded-xl">
+            <span class="text-slate-400">📅 Vocabulary:</span>
+            <span id="score-breakdown-vocab" class="font-extrabold text-cyan-400">0%</span>
+          </div>
+          <div class="flex justify-between bg-indigo-900/40 p-2 rounded-xl">
+            <span class="text-slate-400">⚡ Grammar:</span>
+            <span id="score-breakdown-grammar" class="font-extrabold text-cyan-400">0%</span>
+          </div>
+          <div class="flex justify-between bg-indigo-900/40 p-2 rounded-xl">
+            <span class="text-slate-400">🖋️ Writing:</span>
+            <span id="score-breakdown-writing" class="font-extrabold text-cyan-400">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECOMENDACIONES PERSONALIZADAS SEGÚN PUNTO DÉBIL -->
+      <div class="bg-slate-900/80 p-4 rounded-2xl border border-cyan-500/20 text-left space-y-2">
+        <div class="flex items-center gap-1.5 text-amber-400 font-bold text-xs uppercase tracking-wide">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+          <span>Personalized Study Plan (Focus: <span id="study-plan-topic">Listening</span>)</span>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Based on your results, we recommend focusing on your <strong id="study-plan-weakness">Listening</strong> skills to unlock further badges:
+        </p>
+        <ul class="space-y-1.5 text-[11px] text-slate-200" id="study-plan-items">
+          <!-- Las sugerencias se inyectan dinámicamente -->
+        </ul>
+      </div>
+
+      <!-- Métricas generales de XP y Racha -->
+      <div class="bg-indigo-950/60 p-4 rounded-2xl border border-indigo-800/80 grid grid-cols-2 gap-3">
+        <div class="text-center">
+          <span class="text-[10px] text-slate-400 block uppercase font-bold">Total XP Gained</span>
+          <span id="celebration-xp-text" class="text-md font-black text-cyan-400">+0 XP</span>
+        </div>
+        <div class="text-center border-l border-indigo-800">
+          <span class="text-[10px] text-slate-400 block uppercase font-bold">Streak Saved</span>
+          <span id="celebration-streak-text" class="text-md font-black text-rose-500 font-sans">🔥 3 Days</span>
+        </div>
+      </div>
+
+      <!-- Botón para cerrar y redirigir -->
+      <button
+        onclick="closeCelebrationAndGoToDash()"
+        class="w-full py-3.5 bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black rounded-2xl shadow-xl transition hover:scale-105 active:scale-95"
+      >
+        Go to Performance Dashboard 📊
+      </button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT: MOTOR DE ESTADO E INTERACTIVIDAD COMPLETA -->
+  <script>
+    // Variables globales para la persistencia de datos (con soporte localStorage)
+    const state = {
+      deviceView: 'desktop',
+      theme: 'light',
+      fontSize: 'base',
+      isMuted: false,
+      activeTab: 'home',
+      playbackSpeed: 1.0,
+      
+      progress: {
+        points: 0,
+        xp: 0,
+        completedActivities: [],
+        badges: [],
+        predictionsSelected: [],
+        keywordTaps: [],
+        grammarScore: 0,
+        vocabScore: 0,
+        listeningScore: 0,
+        writingScore: 0,
+        streak: 3,
+        timeSpent: 12
+      },
+
+      vocabMatches: {},
+      selectedWordId: null,
+      matchingError: null,
+      vocabFinished: false,
+
+      mcqAnswers: {},
+      mcqSubmitted: false,
+
+      timelineOrder: [],
+      timelineChecked: false,
+      timelineSuccess: false,
+
+      reflectionTexts: { r1: '', r2: '', r3: '' },
+      reflectionFeedback: {},
+
+      detectiveClassified: {},
+      detectiveChecked: false,
+
+      audioProgress: 0,
+      activeSpeechIndex: -1
+    };
+
+    // Variables de control de reproducción conversacional
+    let isPlaying = false;
+    let availableVoices = [];
+    
+    const isPlayingRef = { current: false };
+    const activeSpeechIndexRef = { current: -1 };
+    const audioTimeoutRef = { current: null };
+
+    // ==========================================
+    // INITIALIZATION DEL MOTOR DE CARGA
+    // ==========================================
+    window.onload = function() {
+      // Intentar cargar progreso guardado
+      try {
+        const cached = localStorage.getItem('listening_lab_progress');
+        if (cached) {
+          state.progress = JSON.parse(cached);
+        }
+      } catch (e) {}
+
+      // Mezclar cronología temporal
+      state.timelineOrder = [...TIMELINE_EVENTS].sort(() => Math.random() - 0.5);
+
+      // Cargar voces speechSynthesis asíncronamente
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        const updateVoices = () => {
+          availableVoices = window.speechSynthesis.getVoices();
+        };
+        updateVoices();
+        window.speechSynthesis.onvoiceschanged = updateVoices;
+      }
+
+      // Preparar íconos Lucide
+      lucide.createIcons();
+
+      // Renderizar UI inicial
+      updateGlobalHUD();
+      renderAllTabs();
+      applyViewThemeAndFonts();
+    };
+
+    // ==========================================
+    // ACTUALIZACIONES DEL HUB GLOBAL (HUD)
+    // ==========================================
+    function updateGlobalHUD() {
+      document.getElementById('header-points-badge').innerText = `${state.progress.points} pts`;
+      document.getElementById('header-streak-badge').innerText = `🔥 Streak: ${state.progress.streak} Days`;
+      
+      const completionPercent = Math.round((state.progress.completedActivities.length / 8) * 100);
+      document.getElementById('progress-percent').innerText = `${completionPercent}%`;
+      document.getElementById('progress-bar-fill').style.width = `${completionPercent}%`;
+
+      // Home Tab Stats
+      document.getElementById('stat-xp').innerText = `${state.progress.xp} XP`;
+      document.getElementById('stat-activities').innerText = `${state.progress.completedActivities.length} / 8`;
+      document.getElementById('stat-badges').innerText = `${state.progress.badges.length} / 4`;
+      document.getElementById('stat-streak').innerText = `🔥 Streak: ${state.progress.streak} Days`;
+    }
+
+    function renderAllTabs() {
+      renderHomeBadges();
+      renderVocabActivity();
+      renderPredictions();
+      renderWaveform();
+      renderKeywords();
+      renderMcqQuestions();
+      renderTimeline();
+      renderReflectionCards();
+      renderDetectiveSorting();
+      renderDashboardBadges();
+      renderPostTranscriptReference();
+    }
+
+    // ==========================================
+    // SIMULADOR DE DISPOSITIVO (RESPONSIVE VIEWPORT)
+    // ==========================================
+    function setDeviceView(view) {
+      playSynthSound('click', state.isMuted);
+      state.deviceView = view;
+      
+      const container = document.getElementById('device-container');
+      container.className = "transition-all duration-300 w-full";
+      
+      document.getElementById('btn-device-mobile').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition text-indigo-300 hover:bg-indigo-900/60";
+      document.getElementById('btn-device-tablet').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition text-indigo-300 hover:bg-indigo-900/60";
+      document.getElementById('btn-device-desktop').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition text-indigo-300 hover:bg-indigo-900/60";
+
+      if (view === 'mobile') {
+        container.classList.add('max-w-[400px]', 'border-[12px]', 'border-slate-800', 'dark:border-slate-750', 'rounded-[40px]', 'shadow-2xl', 'bg-white', 'dark:bg-slate-900', 'min-h-[780px]', 'overflow-hidden', 'my-4', 'mx-auto');
+        document.getElementById('btn-device-mobile').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-900 shadow-md";
+      } else if (view === 'tablet') {
+        container.classList.add('max-w-[768px]', 'border-[14px]', 'border-slate-800', 'dark:border-slate-750', 'rounded-[30px]', 'shadow-2xl', 'bg-white', 'dark:bg-slate-900', 'min-h-[900px]', 'overflow-hidden', 'my-4', 'mx-auto');
+        document.getElementById('btn-device-tablet').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-900 shadow-md";
+      } else {
+        container.classList.add('max-w-full');
+        document.getElementById('btn-device-desktop').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-900 shadow-md";
+      }
+    }
+
+    // ==========================================
+    // CAMBIO DE PESTAÑAS (ENRUTADOR DE VISTAS)
+    // ==========================================
+    function switchTab(tabId) {
+      playSynthSound('click', state.isMuted);
+      state.activeTab = tabId;
+
+      ['home', 'pre', 'while', 'post', 'dashboard', 'settings'].forEach(id => {
+        const btn = document.getElementById(`tab-${id}`);
+        const section = document.getElementById(`section-${id}`);
+        if (id === tabId) {
+          btn.className = "px-4 py-2 text-sm font-bold rounded-lg whitespace-nowrap transition bg-indigo-600 text-white";
+          section.classList.remove('hidden');
+        } else {
+          btn.className = "px-4 py-2 text-sm font-bold rounded-lg whitespace-nowrap transition text-slate-500 hover:text-indigo-600";
+          section.classList.add('hidden');
+        }
+      });
+
+      if (tabId === 'dashboard') {
+        renderDashboardBadges();
+        syncDashboardScores();
+      }
+    }
+
+    // ==========================================
+    // CONFIGURACIÓN DE TEMA Y FUENTES
+    // ==========================================
+    function applyViewThemeAndFonts() {
+      const isDark = state.theme === 'dark';
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('btn-settings-theme').className = "px-4 py-2 bg-slate-700 text-indigo-300 hover:opacity-90 transition rounded-xl text-xs font-bold border border-indigo-500/20";
+        document.getElementById('btn-settings-theme').innerText = "🌙 Dark Mode Active";
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('btn-settings-theme').className = "px-4 py-2 bg-slate-200 hover:opacity-90 transition rounded-xl text-xs font-bold";
+        document.getElementById('btn-settings-theme').innerText = "☀️ Light Mode Active";
+      }
+
+      const fontWrapper = document.getElementById('font-size-container');
+      fontWrapper.className = "p-2 sm:p-4 md:p-6";
+      if (state.fontSize === 'sm') fontWrapper.classList.add('text-sm');
+      else if (state.fontSize === 'lg') fontWrapper.classList.add('text-lg');
+      else fontWrapper.classList.add('text-base');
+
+      ['sm', 'base', 'lg'].forEach(size => {
+        const btn = document.getElementById(`font-btn-${size}`);
+        if (state.fontSize === size) {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition bg-indigo-600 text-white";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition bg-white dark:bg-slate-800 border dark:border-slate-700";
+        }
+      });
+    }
+
+    function toggleTheme() {
+      playSynthSound('click', state.isMuted);
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      applyViewThemeAndFonts();
+    }
+
+    function setFontSizeScale(scale) {
+      playSynthSound('click', state.isMuted);
+      state.fontSize = scale;
+      applyViewThemeAndFonts();
+    }
+
+    function toggleAudioMute() {
+      state.isMuted = !state.isMuted;
+      playSynthSound('click', state.isMuted);
+      
+      const settingsBtn = document.getElementById('btn-settings-mute');
+      const playerMuteBtn = document.getElementById('btn-audio-mute');
+
+      if (state.isMuted) {
+        settingsBtn.className = "px-4 py-2 transition rounded-xl text-xs font-bold bg-red-50 text-red-600 dark:bg-red-950/20";
+        settingsBtn.innerText = "🔈 Sound Muted";
+        if (playerMuteBtn) {
+          playerMuteBtn.className = "p-2.5 rounded-xl transition bg-red-950 text-red-400";
+          playerMuteBtn.innerHTML = `<i class="fa-solid fa-volume-xmark"></i>`;
+        }
+      } else {
+        settingsBtn.className = "px-4 py-2 transition rounded-xl text-xs font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20";
+        settingsBtn.innerText = "🔊 Sound Enabled";
+        if (playerMuteBtn) {
+          playerMuteBtn.className = "p-2.5 rounded-xl transition bg-indigo-900 hover:bg-indigo-800";
+          playerMuteBtn.innerHTML = `<i class="fa-solid fa-volume-high"></i>`;
+        }
+      }
+    }
+
+    // ==========================================
+    // ACTIVIDADES DE APRENDIZAJE: PRE-LISTENING
+    // ==========================================
+    function renderHomeBadges() {
+      const grid = document.getElementById('home-badges-grid');
+      grid.innerHTML = '';
+      BADGES.forEach(b => {
+        const isUnlocked = state.progress.badges.includes(b.id);
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-xl border text-center transition ${isUnlocked ? 'bg-gradient-to-br from-indigo-50/50 to-cyan-50 dark:from-slate-800 dark:to-slate-850 border-cyan-500/30' : 'opacity-40 bg-slate-100 dark:bg-slate-800/20 border-transparent'}`;
+        card.innerHTML = `
+          <span class="text-3xl block mb-1">${b.icon}</span>
+          <span class="text-xs font-bold block truncate">${b.name}</span>
+          <span class="text-[10px] text-slate-400 block line-clamp-1">${isUnlocked ? 'Unlocked' : 'Locked'}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderDashboardBadges() {
+      const grid = document.getElementById('dashboard-badges-grid');
+      grid.innerHTML = '';
+      BADGES.forEach(b => {
+        const isUnlocked = state.progress.badges.includes(b.id);
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border transition-all flex items-start gap-4 ${isUnlocked ? 'bg-gradient-to-r from-indigo-50/40 to-cyan-50 border-cyan-500/20 shadow-sm' : 'opacity-40 bg-slate-100 dark:bg-slate-800/20 border-transparent'}`;
+        card.innerHTML = `
+          <span class="text-4xl">${b.icon}</span>
+          <div>
+            <span class="font-extrabold text-sm block font-title">${b.name}</span>
+            <p class="text-xs text-slate-400 mt-0.5">${b.desc}</p>
+            <span class="text-[10px] uppercase font-bold tracking-widest mt-2 inline-block px-2 py-0.5 rounded ${isUnlocked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}">
+              ${isUnlocked ? '✓ Badge Unlocked' : 'Locked'}
+            </span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // PRE-LISTENING: Asociación de Vocabulario
+    function renderVocabActivity() {
+      const container = document.getElementById('vocab-game-container');
+      
+      if (state.vocabFinished) {
+        container.innerHTML = `
+          <div class="p-6 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl text-center space-y-3">
+            <span class="text-4xl block">✨ 🏆 ✨</span>
+            <h3 class="font-extrabold text-emerald-600 dark:text-emerald-400">Excellent Work!</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">You have matched all vocabulary elements correctly and unlocked the story terms! You earned +10 points.</p>
+            <button 
+              onclick="resetVocabGame()"
+              class="px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-xl text-xs font-bold transition flex items-center gap-1.5 mx-auto"
+            >
+              <i class="fa-solid fa-arrow-rotate-right mr-1"></i> Practice Again
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      let wordsHtml = '';
+      VOCAB_ITEMS.forEach(item => {
+        const isMatched = state.vocabMatches[item.id] !== undefined;
+        const isSelected = state.selectedWordId === item.id;
+        wordsHtml += `
+          <button
+            disabled="${isMatched}"
+            onclick="selectVocabWord('${item.id}')"
+            class="p-3 rounded-2xl border text-center transition relative overflow-hidden ${isMatched ? 'bg-slate-100 dark:bg-slate-800/40 border-emerald-500/50 text-emerald-500 cursor-not-allowed' : isSelected ? 'bg-indigo-600 border-indigo-700 text-white scale-105 shadow-md' : 'bg-indigo-50/40 dark:bg-slate-800/20 border-slate-200 dark:border-slate-700/60 hover:border-indigo-400 dark:hover:border-indigo-500'}"
+          >
+            <span class="text-2xl block mb-1">${item.icon}</span>
+            <span class="text-xs font-bold block">${item.word}</span>
+            ${isMatched ? '<div class="absolute top-1 right-1 bg-emerald-500 text-white rounded-full p-0.5"><i class="fa-solid fa-check text-[10px]"></i></div>' : ''}
+          </button>
+        `;
+      });
+
+      let meaningsHtml = '';
+      VOCAB_ITEMS.forEach(item => {
+        const isMatched = Object.values(state.vocabMatches).includes(item.id);
+        meaningsHtml += `
+          <button
+            disabled="${isMatched}"
+            onclick="selectVocabMeaning('${item.id}')"
+            class="p-3 text-left rounded-2xl border transition text-xs flex flex-col justify-between min-h-[90px] ${isMatched ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500/50 text-emerald-600 dark:text-emerald-400 cursor-not-allowed' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-cyan-500 hover:shadow-sm'}"
+          >
+            <p class="font-semibold">${item.meaning}</p>
+            ${isMatched ? '<span class="text-[10px] mt-2 block font-bold text-emerald-500">✓ Correct Match</span>' : ''}
+          </button>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Step 1: Tap a Vocabulary Word</label>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${wordsHtml}</div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Step 2: Tap the Correct Meaning</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">${meaningsHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectVocabWord(id) {
+      playSynthSound('click', state.isMuted);
+      state.selectedWordId = id;
+      document.getElementById('vocab-error').classList.add('hidden');
+      renderVocabActivity();
+    }
+
+    function selectVocabMeaning(meaningId) {
+      if (!state.selectedWordId) {
+        playSynthSound('incorrect', state.isMuted);
+        document.getElementById('vocab-error-msg').innerText = "Choose a word/expression card first!";
+        document.getElementById('vocab-error').classList.remove('hidden');
+        return;
+      }
+
+      const activeWord = VOCAB_ITEMS.find(v => v.id === state.selectedWordId);
+      if (activeWord.id === meaningId) {
+        // Acierto
+        playSynthSound('correct', state.isMuted);
+        confetti({ particleCount: 30, spread: 40, origin: { y: 0.8 } });
+        state.vocabMatches[activeWord.id] = meaningId;
+        state.selectedWordId = null;
+        document.getElementById('vocab-error').classList.add('hidden');
+
+        if (Object.keys(state.vocabMatches).length === VOCAB_ITEMS.length) {
+          state.vocabFinished = true;
+          handlePointsGain(10, 'vocab');
+        }
+      } else {
+        playSynthSound('incorrect', state.isMuted);
+        document.getElementById('vocab-error-msg').innerText = `Not quite right! Try matching "${activeWord.word}" again.`;
+        document.getElementById('vocab-error').classList.remove('hidden');
+      }
+      renderVocabActivity();
+    }
+
+    function resetVocabGame() {
+      playSynthSound('click', state.isMuted);
+      state.vocabMatches = {};
+      state.selectedWordId = null;
+      state.vocabFinished = false;
+      renderVocabActivity();
+    }
+
+    // PRE-LISTENING: Predicciones
+    function renderPredictions() {
+      const grid = document.getElementById('predictions-grid');
+      grid.innerHTML = '';
+
+      PREDICTIONS.forEach(p => {
+        const isSelected = state.progress.predictionsSelected.includes(p.id);
+        const btn = document.createElement('button');
+        btn.disabled = predictionsSubmitted;
+        btn.onclick = () => togglePrediction(p.id);
+        btn.className = `p-4 rounded-2xl text-left border transition flex items-start gap-3 ${isSelected ? 'bg-indigo-50 border-indigo-500 dark:bg-slate-800/80 dark:border-indigo-400' : 'bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-800/60 hover:border-indigo-300'}`;
+        
+        btn.innerHTML = `
+          <div class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 ${isSelected ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300'}">
+            ${isSelected ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+          </div>
+          <div class="space-y-1 font-medium">
+            <span class="font-bold text-sm block">${p.text}</span>
+            ${predictionsSubmitted ? `<span class="text-[11px] block ${p.correct ? 'text-emerald-500 font-bold' : 'text-slate-400'}">${p.correct ? `✓ Correct prediction! ${p.bonus}` : `✗ Not correct: ${p.bonus}`}</span>` : ''}
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function togglePrediction(id) {
+      if (predictionsSubmitted) return;
+      playSynthSound('click', state.isMuted);
+      
+      const index = state.progress.predictionsSelected.indexOf(id);
+      if (index > -1) {
+        state.progress.predictionsSelected.splice(index, 1);
+      } else {
+        state.progress.predictionsSelected.push(id);
+      }
+      renderPredictions();
+    }
+
+    function confirmPredictions() {
+      if (state.progress.predictionsSelected.length === 0) return;
+      playSynthSound('correct', state.isMuted);
+      confetti({ particleCount: 40, spread: 60, origin: { y: 0.8 } });
+      
+      predictionsSubmitted = true;
+      document.getElementById('btn-confirm-predictions').disabled = true;
+      document.getElementById('predictions-status-msg').innerHTML = `<span class="text-xs bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Predictions Registered!</span>`;
+      
+      handlePointsGain(10, 'prediction');
+      renderPredictions();
+      updateGlobalHUD();
+    }
+
+    // ==========================================
+    // ACTIVIDADES DE APRENDIZAJE: WHILE-LISTENING
+    // ==========================================
+    function renderWaveform() {
+      const visualizer = document.getElementById('waveform-visualizer');
+      visualizer.innerHTML = '';
+      for (let i = 0; i < 40; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'w-1 bg-indigo-800 rounded-full transition-all duration-300';
+        bar.style.height = '10px';
+        bar.id = `wave-bar-${i}`;
+        visualizer.appendChild(bar);
+      }
+    }
+
+    function setSpeed(speed) {
+      playSynthSound('click', state.isMuted);
+      playbackSpeed = speed;
+      
+      ['075', '100', '125'].forEach(id => {
+        document.getElementById(`speed-${id}`).className = "px-2 py-1 rounded-lg transition text-indigo-200 hover:bg-indigo-900";
+      });
+      
+      const activeId = speed === 0.75 ? '075' : speed === 1.0 ? '100' : '125';
+      document.getElementById(`speed-${activeId}`).className = "px-2 py-1 rounded-lg transition bg-cyan-400 text-slate-950 font-black";
+
+      if (isPlaying) {
+        toggleAudioPlayback(); // Pausa
+        toggleAudioPlayback(); // Vuelve a reproducir con la velocidad actualizada
+      }
+    }
+
+    function toggleAudioPlayback() {
+      playSynthSound('click', state.isMuted);
+      const playBtn = document.getElementById('btn-play-pause');
+
+      if (isPlaying) {
+        isPlaying = false;
+        isPlayingRef.current = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (audioTimeoutRef.current) clearTimeout(audioTimeoutRef.current);
+        playBtn.innerHTML = `<i class="fa-solid fa-play text-lg"></i>`;
+      } else {
+        isPlaying = true;
+        isPlayingRef.current = true;
+        playBtn.innerHTML = `<i class="fa-solid fa-pause text-lg"></i>`;
+        const startIndex = activeSpeechIndex === -1 || activeSpeechIndex >= TRANSCRIPT.length ? 0 : activeSpeechIndex;
+        playCurrentSegment(startIndex);
+      }
+    }
+
+    function resetAudioPlayback() {
+      playSynthSound('click', state.isMuted);
+      isPlaying = false;
+      isPlayingRef.current = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (audioTimeoutRef.current) clearTimeout(audioTimeoutRef.current);
+      
+      audioProgress = 0;
+      activeSpeechIndex = -1;
+      activeSpeechIndexRef.current = -1;
+      
+      document.getElementById('btn-play-pause').innerHTML = `<i class="fa-solid fa-play text-lg"></i>`;
+      document.getElementById('active-subtitle').innerText = "Click Play to begin the conversation";
+      document.getElementById('audio-sentence-counter').innerText = "0 / 13 sentences read";
+      
+      // Reiniciar barras del waveform
+      for (let i = 0; i < 40; i++) {
+        const bar = document.getElementById(`wave-bar-${i}`);
+        if (bar) bar.style.height = '10px';
+      }
+    }
+
+    function updateAudioUI() {
+      document.getElementById('audio-sentence-counter').innerText = `${activeSpeechIndex >= 0 ? activeSpeechIndex + 1 : 0} / ${TRANSCRIPT.length} sentences read`;
+      
+      if (isPlaying) {
+        for (let i = 0; i < 40; i++) {
+          const height = Math.max(10, Math.floor(Math.random() * 32));
+          const bar = document.getElementById(`wave-bar-${i}`);
+          if (bar) bar.style.height = `${height}px`;
+        }
+      }
+    }
+
+    // WHILE-LISTENING: Keyword Challenge
+    function renderKeywords() {
+      const container = document.getElementById('keywords-container');
+      container.innerHTML = '';
+      
+      ['suddenly', 'jacket', 'mountain', 'café', 'hot chocolate'].forEach(word => {
+        const isTapped = state.progress.keywordTaps.includes(word);
+        const btn = document.createElement('button');
+        btn.onclick = () => tapKeyword(word);
+        btn.className = `px-4 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 ${isTapped ? 'bg-emerald-50 border-emerald-500 text-emerald-600 dark:bg-emerald-950/20' : 'bg-slate-50 dark:bg-slate-850 border-slate-200 dark:border-slate-700 hover:border-amber-400 hover:bg-amber-50/20'}`;
+        btn.innerHTML = `
+          <span>${word}</span>
+          ${isTapped ? '<i class="fa-solid fa-circle-check text-emerald-500"></i>' : '<i class="fa-solid fa-star text-amber-400"></i>'}
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function tapKeyword(word) {
+      const term = word.toLowerCase();
+      if (state.progress.keywordTaps.includes(term)) return;
+      
+      playSynthSound('correct', state.isMuted);
+      confetti({ particleCount: 15, spread: 20, origin: { y: 0.8 } });
+      state.progress.keywordTaps.push(term);
+      triggerToast(`Found keyword: ${word}! (+15 XP) ✨`, "⚡");
+      
+      const required = ['suddenly', 'jacket', 'mountain', 'café', 'hot chocolate'];
+      const foundAll = required.every(r => state.progress.keywordTaps.includes(r));
+      if (foundAll) {
+        handlePointsGain(15, 'keyword_taps_bonus');
+      }
+      renderKeywords();
+      updateGlobalHUD();
+    }
+
+    // WHILE-LISTENING: MCQ Questions
+    function renderMcqQuestions() {
+      const container = document.getElementById('mcq-questions-container');
+      container.innerHTML = '';
+
+      MCQ_QUESTIONS.forEach(q => {
+        const selectedIdx = state.mcqAnswers[q.id];
+        let optionsHtml = '';
+        
+        q.options.forEach((opt, oIdx) => {
+          const isSelected = selectedIdx === oIdx;
+          const isCorrect = q.correct === oIdx;
+          
+          let btnClass = 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700';
+          if (isSelected) {
+            if (state.mcqSubmitted) {
+              btnClass = isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950/20 font-bold' : 'bg-red-50 border-red-500 text-red-600';
+            } else {
+              btnClass = 'bg-indigo-600 border-indigo-700 text-white font-semibold';
+            }
+          } else if (state.mcqSubmitted && isCorrect) {
+            btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-600 font-bold';
+          }
+
+          optionsHtml += `
+            <button
+              disabled="${state.mcqSubmitted}"
+              onclick="selectMcqAnswer(${q.id}, ${oIdx})"
+              class="p-3 text-left rounded-xl text-xs border transition ${btnClass}"
+            >
+              <span class="font-bold mr-1">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+            </button>
+          `;
+        });
+
+        const card = document.createElement('div');
+        card.className = "p-4 bg-slate-50/50 dark:bg-slate-850 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3 shadow-sm";
+        card.innerHTML = `
+          <span class="font-bold text-sm block">${q.id}. ${q.question}</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optionsHtml}</div>
+          ${state.mcqSubmitted ? `<div class="p-2.5 bg-indigo-50/50 dark:bg-indigo-950/20 text-[11px] text-indigo-600 dark:text-indigo-400 rounded-lg">💡 <strong>Explanation:</strong> ${q.explanation}</div>` : ''}
+        `;
+        container.appendChild(card);
+      });
+      
+      const completedAll = Object.keys(state.mcqAnswers).length === MCQ_QUESTIONS.length;
+      document.getElementById('btn-submit-mcq').disabled = !completedAll || state.mcqSubmitted;
+    }
+
+    function selectMcqAnswer(qId, idx) {
+      if (state.mcqSubmitted) return;
+      playSynthSound('click', state.isMuted);
+      state.mcqAnswers[qId] = idx;
+      renderMcqQuestions();
+    }
+
+    function submitMcqAnswers() {
+      playSynthSound('correct', state.isMuted);
+      confetti({ particleCount: 50, spread: 80, origin: { y: 0.85 } });
+      state.mcqSubmitted = true;
+      
+      let correctCount = 0;
+      MCQ_QUESTIONS.forEach(q => {
+        if (state.mcqAnswers[q.id] === q.correct) correctCount++;
+      });
+      
+      const accuracyScore = Math.round((correctCount / MCQ_QUESTIONS.length) * 100);
+      state.progress.listeningScore = accuracyScore;
+      
+      handlePointsGain(20, 'mcq');
+      renderMcqQuestions();
+      updateGlobalHUD();
+    }
+
+    // WHILE-LISTENING: Sequenciador Temporal
+    function renderTimeline() {
+      const container = document.getElementById('timeline-container');
+      container.innerHTML = '';
+
+      state.timelineOrder.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = "p-3 bg-slate-50 dark:bg-slate-850 rounded-xl border border-slate-200/80 dark:border-slate-850 flex items-center justify-between gap-3 shadow-sm";
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">${index + 1}</span>
+            <span class="text-xs font-semibold">${item.text}</span>
+          </div>
+          ${!state.timelineChecked ? `
+            <div class="flex gap-1">
+              <button onclick="shiftTimeline(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded border text-slate-500 dark:border-slate-700 text-xs font-extrabold disabled:opacity-30">▲</button>
+              <button onclick="shiftTimeline(${index}, 1)" ${index === state.timelineOrder.length - 1 ? 'disabled' : ''} class="p-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded border text-slate-500 dark:border-slate-700 text-xs font-extrabold disabled:opacity-30">▼</button>
+            </div>
+          ` : ''}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function shiftTimeline(idx, direction) {
+      if (state.timelineChecked) return;
+      playSynthSound('click', state.isMuted);
+      const targetIdx = idx + direction;
+      
+      const temp = state.timelineOrder[idx];
+      state.timelineOrder[idx] = state.timelineOrder[targetIdx];
+      state.timelineOrder[targetIdx] = temp;
+      renderTimeline();
+    }
+
+    function verifyTimelineOrder() {
+      const isCorrect = state.timelineOrder.every((item, idx) => item.order === idx);
+      state.timelineChecked = true;
+      state.timelineSuccess = isCorrect;
+      
+      const btn = document.getElementById('btn-verify-timeline');
+      const feedback = document.getElementById('timeline-feedback-msg');
+      
+      if (isCorrect) {
+        playSynthSound('correct', state.isMuted);
+        confetti({ particleCount: 40, spread: 50, origin: { y: 0.8 } });
+        handlePointsGain(30, 'timeline');
+        feedback.innerHTML = `<span class="text-xs bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Timeline sequence ordered brilliantly!</span>`;
+        btn.classList.add('hidden');
+      } else {
+        playSynthSound('incorrect', state.isMuted);
+        feedback.innerHTML = `<span class="text-xs bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Sequence is incorrect. Please retry.</span>`;
+        btn.innerText = "Try Again";
+        btn.setAttribute('onclick', 'resetTimelineGame()');
+      }
+      renderTimeline();
+      updateGlobalHUD();
+    }
+
+    function resetTimelineGame() {
+      playSynthSound('click', state.isMuted);
+      state.timelineOrder = [...TIMELINE_EVENTS].sort(() => Math.random() - 0.5);
+      state.timelineChecked = false;
+      state.timelineSuccess = false;
+      
+      const btn = document.getElementById('btn-verify-timeline');
+      btn.classList.remove('hidden');
+      btn.innerText = "Check Order Accuracy (+30 Points)";
+      btn.setAttribute('onclick', 'verifyTimelineOrder()');
+      
+      document.getElementById('timeline-feedback-msg').innerHTML = '';
+      renderTimeline();
+    }
+
+    // POST-LISTENING: Referencias de Transcripción
+    function renderPostTranscriptReference() {
+      const holder = document.getElementById('post-transcript-reference');
+      holder.innerHTML = '';
+      TRANSCRIPT.forEach(line => {
+        const div = document.createElement('div');
+        div.className = "p-2 border-b border-indigo-900/60 last:border-b-0";
+        div.innerHTML = `
+          <span class="text-[10px] uppercase font-bold text-cyan-400 block mb-0.5">${line.speaker}</span>
+          <p class="text-xs font-medium">"${line.text}"</p>
+        `;
+        holder.appendChild(div);
+      });
+    }
+
+    // POST-LISTENING: Actividad 1 - Reflexiones
+    function renderReflectionCards() {
+      const container = document.getElementById('reflection-cards-container');
+      container.innerHTML = '';
+
+      REFLECTION_QUESTIONS.forEach(q => {
+        const text = state.reflectionTexts[q.id] || '';
+        const feedback = state.reflectionFeedback[q.id];
+        const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+        
+        let feedbackHtml = '';
+        if (feedback) {
+          feedbackHtml = `
+            <div class="p-3 rounded-xl border text-xs space-y-1.5 ${feedback.isValid ? 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950/20' : 'bg-red-50 border-red-300 text-red-700 dark:bg-red-950/20'}">
+              <div class="flex justify-between font-bold">
+                <span>${feedback.isValid ? "✓ Grammatically Accepted" : "⚠ Grammar Advisory"}</span>
+                ${feedback.score !== undefined ? `<span>Estimated Score: ${feedback.score}/100</span>` : ''}
+              </div>
+              <p class="text-[11px] leading-relaxed">${feedback.feedback || feedback.message}</p>
+              ${feedback.errors && feedback.errors.length > 0 ? `
+                <div class="mt-2 space-y-1 text-[10px] bg-red-100/50 dark:bg-red-950/40 p-2 rounded-md">
+                  <span class="font-bold block text-red-700">Sugerencias del Detective Gramatical:</span>
+                  ${feedback.errors.map(err => `
+                    <div>• Error en <code class="bg-red-200 dark:bg-red-900 px-1 rounded font-bold">${err.error}</code>. Intenta usar <strong class="text-emerald-600">${err.fix}</strong>. (${err.desc})</div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        const card = document.createElement('div');
+        card.className = "p-4 bg-slate-50 dark:bg-slate-850/60 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3 shadow-sm";
+        card.innerHTML = `
+          <span class="font-bold text-xs text-slate-400 block uppercase">Tarjeta de Pregunta Escrita</span>
+          <p class="font-bold text-sm text-slate-700 dark:text-slate-100">${q.question}</p>
+          <textarea
+            id="textarea-${q.id}"
+            oninput="handleReflectionTextChange('${q.id}')"
+            placeholder="Escribe tu respuesta aquí en inglés..."
+            class="w-full h-24 p-3 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+          >${text}</textarea>
+
+          <div class="flex justify-between items-center text-[11px] text-slate-400 font-bold">
+            <span>Límite requerido: 30 - 50 palabras</span>
+            <span class="${wordCount >= 30 && wordCount <= 50 ? 'text-emerald-500' : 'text-red-400'}" id="word-count-${q.id}">
+              Conteo actual de palabras: ${wordCount}
+            </span>
+          </div>
+
+          ${feedbackHtml}
+
+          <div class="flex justify-end">
+            <button
+              onclick="submitReflectionCard('${q.id}')"
+              class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition disabled:opacity-40"
+              ${wordCount === 0 ? 'disabled' : ''}
+              id="btn-ref-${q.id}"
+            >
+              Analyze & Submit Grammar Card (+10 Points)
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function handleReflectionTextChange(qId) {
+      const textarea = document.getElementById(`textarea-${qId}`);
+      const val = textarea.value;
+      state.reflectionTexts[qId] = val;
+      
+      const wordCount = val.trim().split(/\s+/).filter(Boolean).length;
+      const counterSpan = document.getElementById(`word-count-${qId}`);
+      
+      counterSpan.innerText = `Conteo actual de palabras: ${wordCount}`;
+      if (wordCount >= 30 && wordCount <= 50) {
+        counterSpan.className = 'text-emerald-500';
+      } else {
+        counterSpan.className = 'text-red-400';
+      }
+
+      document.getElementById(`btn-ref-${qId}`).disabled = wordCount === 0;
+    }
+
+    function submitReflectionCard(qId) {
+      const val = state.reflectionTexts[qId] || '';
+      const analysis = analyzeGrammar(val);
+      
+      state.reflectionFeedback[qId] = analysis;
+      if (analysis.isValid) {
+        playSynthSound('correct', state.isMuted);
+        confetti({ particleCount: 20, spread: 30, origin: { y: 0.8 } });
+        handlePointsGain(10, `reflection_${qId}`);
+      } else {
+        playSynthSound('incorrect', state.isMuted);
+      }
+      
+      renderReflectionCards();
+      updateGlobalHUD();
+    }
+
+    // POST-LISTENING: Actividad 2 - Clasificación de Gramática
+    function classifyDetectiveWord(word, category) {
+      if (state.detectiveChecked) return;
+      playSynthSound('click', state.isMuted);
+      state.detectiveClassified[word] = category;
+      renderDetectiveSorting();
+    }
+
+    function verifyDetectiveClassification() {
+      let allCorrect = true;
+      DETECTIVE_WORDS.forEach(word => {
+        if (state.detectiveClassified[word.text] !== word.type) {
+          allCorrect = false;
+        }
+      });
+
+      state.detectiveChecked = true;
+      const feedback = document.getElementById('detective-feedback-text');
+      const btn = document.getElementById('btn-verify-detective');
+
+      if (allCorrect) {
+        playSynthSound('correct', state.isMuted);
+        confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
+        handlePointsGain(20, 'detective');
+        feedback.innerHTML = `<span class="text-xs bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Perfect grammar classification registered!</span>`;
+        btn.classList.add('hidden');
+      } else {
+        playSynthSound('incorrect', state.isMuted);
+        feedback.innerHTML = `<span class="text-xs bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Incorrect classifications. Reset and retry.</span>`;
+        btn.innerText = "Clear & Try Again";
+        btn.setAttribute('onclick', 'resetDetectiveClassification()');
+      }
+    }
+
+    function resetDetectiveClassification() {
+      playSynthSound('click', state.isMuted);
+      state.detectiveClassified = {};
+      state.detectiveChecked = false;
+      document.getElementById('detective-feedback-text').innerHTML = '';
+      
+      const btn = document.getElementById('btn-verify-detective');
+      btn.classList.remove('hidden');
+      btn.innerText = "Check Classifications (+20 Points)";
+      btn.setAttribute('onclick', 'verifyDetectiveClassification()');
+      
+      renderDetectiveSorting();
+    }
+
+    //
